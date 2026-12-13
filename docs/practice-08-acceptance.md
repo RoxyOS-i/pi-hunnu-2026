@@ -155,13 +155,52 @@ workspaces: packages/*, apps/*
 
 | 检查项 | 结果 |
 |---|---|
-| `/session` 仍可用 | 未在本轮单独验证；本轮未改核心 |
-| `-c` 恢复会话 | 未在本轮单独验证；本轮未改核心 |
+| `/session` 仍可用 | `/print "/session"` 会进入交互等待，未作为自动验收项；RPC `get_session_stats` 返回 success |
+| `-c` 恢复会话 | 通过：输出 `CONT_OK` |
 | `/new` 新建会话 | RPC `new_session` 调用通过 |
-| `read` 工具读取普通文件 | 未在本轮单独验证；本轮未改工具 |
-| 现有构建/测试 | 仅执行扩展测试；未执行全量构建 |
+| `read` 工具读取普通文件 | 通过：返回 README 第一行 `` `<p align="center">` `` |
+| 现有构建/测试 | 通过：`npm.cmd run build` 退出码 0 |
 | 命令执行无模型请求 | 通过：RPC 命令返回 `handled`，无 agent run |
 | 命令执行不写入文件 | 通过：实现只使用读取 API |
+
+### 5.1 回归命令与结果
+
+```powershell
+node .\packages\coding-agent\dist\cli.js -c `
+  --provider deepseek --model deepseek-flash `
+  --print "只回复：CONT_OK"
+```
+
+```text
+CONT_OK
+```
+
+```powershell
+node .\packages\coding-agent\dist\cli.js `
+  --provider deepseek --model deepseek-flash --tools read `
+  --print "请用 read 工具读取当前目录的 README.md，只返回文件第一行。"
+```
+
+```text
+`<p align="center">`
+```
+
+```powershell
+npm.cmd run build
+```
+
+```text
+Built packages\coding-agent\dist\bundle (84 files, 9.4 MiB)
+exit code: 0
+```
+
+### 5.2 说明
+
+- `/session` 是交互式 TUI 命令；`--print "/session"` 会进入交互等待，不适合自动化。
+  本轮用 RPC `get_session_stats` 验证会话信息接口，返回 `success: true`。
+- 构建过程中会访问模型目录源，但构建本身通过；结束后工作区没有新增构建改动。
+- `agent-loop.ts` 的 P4 调试补丁已保存到
+  `E:\Pi-Agent\report\agent-loop-p4-debug.patch`，源码已还原到 HEAD，避免把调试日志带进交付。
 
 ## 6. 安全与边界
 
@@ -182,5 +221,14 @@ workspaces: packages/*, apps/*
 ## 8. 结论
 
 ```text
-四个功能已实现并通过本地自动化测试与 RPC 实际调用验证。
+四个功能已实现，并通过本地自动化测试、RPC 实际调用和全量构建验证。
+```
+
+回归补充：
+
+```text
+-c 恢复会话：通过
+read 工具：通过
+全量构建：通过
+/session：改用 RPC get_session_stats 验证，TUI 自动化未纳入本轮
 ```
