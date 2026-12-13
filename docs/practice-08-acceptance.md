@@ -28,6 +28,54 @@ Pi：1.5.2
 Agent 目录：E:\Pi-Agent\pi-agent-home
 ```
 
+### 2.1 安装、启动与扩展加载
+
+前置：
+
+```text
+Node.js >= 22.19
+Pi Agent 1.5.2 已构建
+DeepSeek 凭据已配置（pi auth login deepseek --api-key 或 DEEPSEEK_API_KEY）
+```
+
+安装依赖并构建：
+
+```powershell
+cd E:\Pi-Agent\pi-hunnu-2026
+npm.cmd install
+npm.cmd run build
+```
+
+启动：
+
+```powershell
+$env:PI_CODING_AGENT_DIR = 'E:\Pi-Agent\pi-agent-home'
+node .\packages\coding-agent\dist\cli.js
+```
+
+扩展加载方式：
+
+```text
+项目级扩展放在 .pi/extensions/*.ts，Pi 启动时自动发现；
+本次四个命令无需额外注册或手工 import。
+```
+
+示例输入与预期：
+
+```text
+/handoff-check
+→ 输出待办、启动命令、状态 OK/FAILED
+
+/env-check
+→ 输出缺失/为空/未声明变量，状态 OK/FAILED
+
+/secret-scan .pi/extensions/lib
+→ 输出扫描文件数、脱敏命中；无命中为 OK
+
+/repo-map
+→ 输出顶层目录、package scripts 和 packages
+```
+
 ## 3. 自动化测试
 
 命令：
