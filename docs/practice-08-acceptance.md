@@ -148,10 +148,12 @@ handoff.txt
 实际输出：
 
 ```text
-已扫描 4 个文本文件
+已扫描 2 个文本文件
 未发现疑似敏感信息
 状态：OK
 ```
+
+说明：`scanned` 只统计扩展名在 `TEXT_EXT` 内且能按 UTF-8 读出的文件，`.pi/extensions/lib` 目前只有 `checks.ts`、`checks.test.mjs` 两个文本文件，因此计数为 2（原记录的 4 与仓库实际不符，已由 F3 负责人更正）。
 
 结论：通过。另用临时文件写入假 key 验证：
 
