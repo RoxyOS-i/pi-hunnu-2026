@@ -22,6 +22,16 @@
 
 环境：Windows 11 / Node.js v22.23.4 / npm 10.9.9
 
+### 0. 构建
+
+```text
+$ npm install --ignore-scripts --no-audit --no-fund
+added 335 packages in 53s
+
+$ npm run build
+Built packages\coding-agent\dist\bundle (84 files, 9.4 MiB)   exit 0
+```
+
 ### 1. 自动化测试
 
 ```text
@@ -64,6 +74,15 @@ apps: p2, p2-mac, p3
 | 忽略目录 | `node_modules/pkg/`、`dist/` 内放假 token | 从根目录扫描时两处均未命中（`是否触及 node_modules/dist: 否`） | 通过 |
 
 脱敏校验：对上述所有输出做正则回查，完整密钥（`sk-live-…`、`ghp_1234…`、`AKIAIOSFODNN7EXAMPLE`、`hunter2-…`、`MIIEow…`）均未出现在结果中。
+
+### 5. 命令注册（RPC）
+
+```text
+$ node packages/coding-agent/dist/cli.js --mode rpc --no-session --approve
+get_commands → env-check / handoff-check / repo-map / secret-scan
+```
+
+不加 `--approve`（全新克隆未信任该目录）时只返回内置的 `llama`、`mcp`，四个项目命令不出现；这是 Pi 的项目信任机制，不是扩展缺陷。
 
 ## 结论
 

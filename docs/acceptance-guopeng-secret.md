@@ -22,6 +22,21 @@ node --experimental-strip-types -e "import('./.pi/extensions/lib/checks.ts').the
 
 ## 实际输出
 
+### 0. 安装与构建
+
+```text
+$ npm install --ignore-scripts --no-audit --no-fund
+added 335 packages in 53s
+
+$ npm run build
+> tsc -p tsconfig.build.json
+...
+Built packages\coding-agent\dist\bundle (84 files, 9.4 MiB)
+BUILD_EXIT=0
+```
+
+构建通过，`packages/coding-agent/dist/cli.js` 可用。`npm install` 会改动 `package-lock.json`，已还原，未纳入提交。
+
 ### 1. 自动化测试
 
 ```text
@@ -55,6 +70,30 @@ apps: p2, p2-mac, p3
 ```
 
 首行取 `path.basename(root)`：在仓库内以 `.` 为根调用时输出 `./`，在父目录以 `pi-hunnu-2026` 为根调用时输出 `pi-hunnu-2026/`；两者结构行一致。
+
+### 3.1 命令注册（RPC `get_commands`）
+
+全新克隆下未信任项目目录时，`.pi/extensions` 不会被加载：
+
+```text
+$ node packages/coding-agent/dist/cli.js --mode rpc --no-session
+→ get_commands: llama, mcp
+```
+
+加 `--approve`（等价于交互运行时选择「信任该目录」）后四个命令全部注册：
+
+```text
+$ node packages/coding-agent/dist/cli.js --mode rpc --no-session --approve
+→ get_commands:
+  env-check      检查 .env.example 与当前环境变量差异（只读，不输出变量值）
+  handoff-check  检查项目 handoff.txt 的待办和启动命令（只读，不调用模型）
+  repo-map       输出项目目录、package scripts 和包结构（只读）
+  secret-scan    扫描项目中的疑似密钥、私钥和 Token（只读，结果脱敏）
+```
+
+`secret-scan` 的 `sourceInfo` 为 `<repo>\.pi\extensions\secret-scan.ts`，`scope: project`。
+
+> `/secret-scan` 是交互式 slash 命令；`--print` 模式需要模型凭据（本机未配置，报 `No API key found for the selected model`）。因此命令层用「RPC 注册检查」验证，行为层直接调用 `checks.ts` 的 `scanSecrets`/`formatSecrets`（与命令 handler 同一条代码路径）。
 
 ### 4. 安全场景加测（临时沙箱，未入库）
 
